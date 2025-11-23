@@ -1,8 +1,8 @@
 def get_bookmarks_from(bookmarks_object, source):
-    bookmarks_groups = bookmarks_object.get("children")
+    bookmarks_groups = bookmarks_object.setdefault("children", [])
     for bookmarks_group in bookmarks_groups:
         if bookmarks_group.get("root") == source:
-            return bookmarks_group.get("children")
+            return bookmarks_group.setdefault("children", [])
     return []
     
 def get_bookmarks_from_toolbar(bookmarks_object):
@@ -19,7 +19,9 @@ def flatten_bookmarks(bookmarks):
     if bookmarks is not None:
         for bookmark in bookmarks:
             if bookmark.get("type") == "text/x-moz-place-container":
-                children_bookmarks = flatten_bookmarks(bookmark.get("children"))
+                children_bookmarks = flatten_bookmarks(
+                    bookmark.setdefault("children", [])
+                )
                 for child in children_bookmarks:
                     result.append(child)
             else:
@@ -30,7 +32,7 @@ def strip_ids(bookmarks):
     if bookmarks is not None:
         for bookmark in bookmarks:
             if bookmark.get("type") == "text/x-moz-place-container":
-                strip_ids(bookmark.get("children"))
+                strip_ids(bookmark.setdefault("children", []))
             bookmark.pop("id", None)
             bookmark.pop("guid", None)
             bookmark.pop("index", None)
@@ -41,7 +43,7 @@ def remove_from_tree(bookmarks, removal):
         for i in range(len(bookmarks)):
             bookmark = bookmarks[i]
             if bookmark.get("type") == "text/x-moz-place-container":
-                remove_from_tree(bookmark.get("children"), removal)
+                remove_from_tree(bookmark.setdefault("children", []), removal)
             elif bookmark.get("type") == "text/x-moz-place" and bookmark.get("uri") == removal.get("uri"):
                 removal_index = i
         if removal_index >= 0:
@@ -92,7 +94,7 @@ def print_pretty_url_tree(bookmarks, output, padding = 1):
         for bookmark in bookmarks:
             if bookmark.get("type") == "text/x-moz-place-container":
                 output.write((padding * "\t") + bookmark.get("title") + "\n")
-                print_pretty_url_tree(bookmark.get("children"), output, padding + 1)
+                print_pretty_url_tree(bookmark.get("children", []), output, padding + 1)
             elif bookmark.get("type") == "text/x-moz-place":
                 output.write((padding * "\t") + bookmark.get("title") + " - " + bookmark.get("uri") + "\n")
             else:
