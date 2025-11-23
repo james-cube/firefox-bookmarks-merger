@@ -16,7 +16,7 @@ def get_bookmarks_from_other(bookmarks_object):
 
 def flatten_bookmarks(bookmarks):
     result = []
-    if bookmarks != None:
+    if bookmarks is not None:
         for bookmark in bookmarks:
             if bookmark.get("type") == "text/x-moz-place-container":
                 children_bookmarks = flatten_bookmarks(bookmark.get("children"))
@@ -27,7 +27,7 @@ def flatten_bookmarks(bookmarks):
     return result
 
 def strip_ids(bookmarks):
-    if bookmarks != None:
+    if bookmarks is not None:
         for bookmark in bookmarks:
             if bookmark.get("type") == "text/x-moz-place-container":
                 strip_ids(bookmark.get("children"))
@@ -36,7 +36,7 @@ def strip_ids(bookmarks):
             bookmark.pop("index", None)
 
 def remove_from_tree(bookmarks, removal):
-    if bookmarks != None:
+    if bookmarks is not None:
         removal_index = -1
         for i in range(len(bookmarks)):
             bookmark = bookmarks[i]
@@ -88,7 +88,7 @@ def merge_to_subdir(main_bookmarks_object, other_bookmarks_object, subdir_name):
         subdir_name)
 
 def print_pretty_url_tree(bookmarks, output, padding = 1):
-    if bookmarks != None:
+    if bookmarks is not None:
         for bookmark in bookmarks:
             if bookmark.get("type") == "text/x-moz-place-container":
                 output.write((padding * "\t") + bookmark.get("title") + "\n")
