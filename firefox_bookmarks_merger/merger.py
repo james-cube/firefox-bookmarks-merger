@@ -8,7 +8,7 @@ def main():
 
     if args.list:
         bookmarks_object_wrappers_list = list(file_operations.load_bookmarks_files(args.files))
-        with open(args.output, "w") as output:
+        with open(args.output, "w", encoding="utf-8") as output:
             for bookmarks_object_wrapper in bookmarks_object_wrappers_list:
                 output.write(bookmarks_object_wrapper.get("name") + "\n")
                 bookmark_utils.print_pretty_url_tree(bookmarks_object_wrapper.get("json").get("children"), output)
